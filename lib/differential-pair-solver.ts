@@ -111,7 +111,18 @@ const validateDifferentialPairs = (
     )
   }
 
+  const firstPairIndexByKey: Record<string, number> = {}
   for (const [pairIndex, differentialPair] of differentialPairs.entries()) {
+    const sortedNames = differentialPair.connectionNames.toSorted()
+    const pairKey = JSON.stringify(sortedNames)
+    const existingPairIndex = firstPairIndexByKey[pairKey]
+    if (existingPairIndex !== undefined) {
+      throw new Error(
+        `Differential pair at index ${pairIndex} duplicates connection pair "${sortedNames[0]}" and "${sortedNames[1]}" already defined at index ${existingPairIndex}.`,
+      )
+    }
+    firstPairIndexByKey[pairKey] = pairIndex
+
     for (const connectionName of differentialPair.connectionNames) {
       const connectionCount = connectionCountsByName.get(connectionName) ?? 0
       if (connectionCount === 0) {
