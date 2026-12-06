@@ -1,29 +1,31 @@
 # Features
 
-No length-matching features are supported yet. Version `0.0.1` is an integration
-scaffold: it validates and snapshots routed Simple Route JSON but intentionally
-does not alter route geometry.
+## Implemented features
 
-## Planned features
+### Coordinated multi-pair length matching
 
-### Single-meander length matching
+Evaluates all supplied differential pairs in a single deterministic solver
+invocation, measures routed centerline lengths (including layer transitions),
+generates collision-free orthogonal meanders or detour reductions on either or
+both pair members while treating obstacles and non-pair traces as immutable
+copper, and validates the complete final SRJ before returning output.
 
-Add a meander to the shorter member of a differential pair when the existing
-route has enough usable space to satisfy the configured length tolerance.
+This is the core solver behavior rather than an optional flag because every
+`DifferentialPairSolver.solve()` call enforces the supplied pair constraints.
 
-Status: not implemented.
+Representative tests:
 
-### Rerouting with meanders
+- [lengthens a shorter pair member to meet tolerance](tests/features/coordinated-multi-pair-length-matching/success/lengthens-shorter-member.test.ts)
+- [coordinates two nearby differential pairs without collisions](tests/features/coordinated-multi-pair-length-matching/success/coordinates-nearby-pairs.test.ts)
+- [reroutes the longer member when the shorter member is blocked](tests/features/coordinated-multi-pair-length-matching/success/reroutes-longer-member-when-shorter-is-blocked.test.ts)
+- [fails cleanly with diagnostic details on unsolvable geometry](tests/features/coordinated-multi-pair-length-matching/failure/unsolvable-geometry-fails-without-mutation.test.ts)
 
-Reroute either or both members of a differential pair to create room for
-meanders while treating unrelated traces and fixed PCB geometry as immutable
-obstacles.
+### Routed SRJ contract and validation
 
-Status: not implemented.
+Validates explicit and deprecated embedded differential-pair constraints and
+returns an independent complete SRJ without mutating inputs.
 
-## Scaffold contract tests
+Representative tests:
 
-The initial release is covered by contract tests rather than feature tests:
-
-- [returns an independent no-op output](tests/features/routed-srj-pass-through/success/output-cloning.test.ts)
+- [returns an independent SRJ without mutating inputs](tests/features/routed-srj-pass-through/success/output-cloning.test.ts)
 - [rejects invalid pair constraints](tests/features/explicit-differential-pair-constraints/failure/unknown-connection.test.ts)

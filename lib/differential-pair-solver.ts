@@ -1,3 +1,7 @@
+import {
+  coordinateDifferentialPairs,
+  type DifferentialPairDebugState,
+} from "./coordinated-length-matcher"
 import type {
   DifferentialPairConstraints,
   SimpleRouteJson,
@@ -168,6 +172,7 @@ export class DifferentialPairSolver {
   private readonly inputSimpleRouteJson: SimpleRouteJson
   private readonly inputDifferentialPairs: readonly DifferentialPairConstraints[]
   private outputSimpleRouteJson: SimpleRouteJson | null = null
+  private debugState: DifferentialPairDebugState | null = null
 
   /** Validates and snapshots the complete routed SRJ and pair constraints. */
   constructor(
@@ -194,10 +199,19 @@ export class DifferentialPairSolver {
     ]
   }
 
-  /** Produces a complete routed SRJ without changing route geometry yet. */
+  /**
+   * Coordinates length matching across all supplied differential pairs and
+   * stores the validated complete routed SRJ.
+   */
   solve(): void {
-    // TODO: Coordinate all differential pairs and generate matched routes.
-    this.outputSimpleRouteJson = structuredClone(this.inputSimpleRouteJson)
+    this.outputSimpleRouteJson = null
+    this.debugState = null
+    const { outputSrj, debugState } = coordinateDifferentialPairs(
+      this.inputSimpleRouteJson,
+      this.inputDifferentialPairs,
+    )
+    this.outputSimpleRouteJson = outputSrj
+    this.debugState = debugState
   }
 
   /** Returns an independent complete SRJ after the solver has run. */
@@ -210,5 +224,10 @@ export class DifferentialPairSolver {
 
     // Return an independent complete SRJ at the package boundary.
     return structuredClone(this.outputSimpleRouteJson)
+  }
+
+  /** Returns solver diagnostics (lengths, skews, obstacles, routes) for visualization. */
+  getDebugState(): DifferentialPairDebugState | null {
+    return this.debugState ? structuredClone(this.debugState) : null
   }
 }
